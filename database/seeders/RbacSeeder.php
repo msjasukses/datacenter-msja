@@ -45,6 +45,7 @@ class RbacSeeder extends Seeder
             ['siswa/*', 'Kelola Siswa', 'datacenter'],
             ['periodikal/*', 'Administrasi Periodikal (Kenaikan Kelas & Kelulusan)', 'datacenter'],
             ['pengaturan/*', 'Kelola Pengaturan (Halaman Login, dsb)', 'datacenter'],
+            ['ubah-password/*', 'Import Ubah Password Siswa & Guru', 'datacenter'],
         ];
 
         $allPermIds = [];
@@ -55,7 +56,7 @@ class RbacSeeder extends Seeder
             // operator: hanya datacenter (tanpa guru/sekolah/periodikal/pengaturan --
             // periodikal adalah operasi bulk yang mengubah data kelas/status ratusan
             // siswa sekaligus; pengaturan adalah wewenang admin, bukan operator data)
-            if (in_array($group, ['umum', 'datacenter']) && !in_array($perm, ['sekolah/*', 'guru/*', 'periodikal/*', 'pengaturan/*'])) {
+            if (in_array($group, ['umum', 'datacenter']) && !in_array($perm, ['sekolah/*', 'guru/*', 'periodikal/*', 'pengaturan/*', 'ubah-password/*'])) {
                 $operatorPermIds[] = $p->id;
             }
         }

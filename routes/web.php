@@ -15,6 +15,7 @@ use App\Http\Controllers\Datacenter\RombelController;
 use App\Http\Controllers\Datacenter\SiswaController;
 use App\Http\Controllers\Datacenter\TahunAjaranController;
 use App\Http\Controllers\Datacenter\TingkatKelasController;
+use App\Http\Controllers\Datacenter\UbahPasswordController;
 use App\Http\Controllers\LogLoginController;
 use App\Http\Controllers\OtpController;
 use App\Http\Controllers\PenggunaController;
@@ -127,6 +128,11 @@ Route::middleware([
         Route::post('/foto/{tipe}/massal', [FotoController::class, 'massal'])->whereIn('tipe', ['siswa', 'guru'])->name('foto.massal');
         Route::post('/foto/{tipe}/{id}', [FotoController::class, 'upload'])->whereIn('tipe', ['siswa', 'guru'])->whereNumber('id')->name('foto.upload');
         Route::delete('/foto/{tipe}/{id}', [FotoController::class, 'destroy'])->whereIn('tipe', ['siswa', 'guru'])->whereNumber('id')->name('foto.destroy');
+
+        // Import Ubah Password Siswa & Guru — ganti password massal lewat Excel.
+        Route::get('/ubah-password', [UbahPasswordController::class, 'index'])->name('ubah-password.index');
+        Route::get('/ubah-password/{tipe}/template', [UbahPasswordController::class, 'template'])->whereIn('tipe', ['siswa', 'guru'])->name('ubah-password.template');
+        Route::post('/ubah-password/{tipe}/import', [UbahPasswordController::class, 'import'])->whereIn('tipe', ['siswa', 'guru'])->name('ubah-password.import');
 
         Route::prefix('periodikal')->name('periodikal.')->group(function () {
             Route::get('/semua',               [PeriodikalController::class, 'semuaForm'])->name('semua.form');

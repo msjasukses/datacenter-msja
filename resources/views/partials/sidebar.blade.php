@@ -88,6 +88,11 @@
             <x-icon name="camera"/> Upload Foto
         </a>
 
+        {{-- Import Ubah Password Siswa & Guru --}}
+        <a href="{{ route('ubah-password.index') }}" class="sidebar-link {{ request()->routeIs('ubah-password.*') ? 'active' : '' }}">
+            <x-icon name="key"/> Ubah Password
+        </a>
+
         {{-- Administrasi Periodikal --}}
         <div x-data="{ open: @js($grpPeriodikal) }">
             <button type="button" @click="open = !open" class="sidebar-link sidebar-toggle w-full {{ $grpPeriodikal ? 'text-white' : '' }}">
