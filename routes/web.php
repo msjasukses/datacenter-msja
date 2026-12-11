@@ -14,6 +14,7 @@ use App\Http\Controllers\Datacenter\PeriodikalController;
 use App\Http\Controllers\Datacenter\RombelController;
 use App\Http\Controllers\Datacenter\SiswaController;
 use App\Http\Controllers\Datacenter\TahunAjaranController;
+use App\Http\Controllers\Datacenter\TarikDataController;
 use App\Http\Controllers\Datacenter\TingkatKelasController;
 use App\Http\Controllers\Datacenter\UbahPasswordController;
 use App\Http\Controllers\LogLoginController;
@@ -133,6 +134,21 @@ Route::middleware([
         Route::get('/ubah-password', [UbahPasswordController::class, 'index'])->name('ubah-password.index');
         Route::get('/ubah-password/{tipe}/template', [UbahPasswordController::class, 'template'])->whereIn('tipe', ['siswa', 'guru'])->name('ubah-password.template');
         Route::post('/ubah-password/{tipe}/import', [UbahPasswordController::class, 'import'])->whereIn('tipe', ['siswa', 'guru'])->name('ubah-password.import');
+
+        // Tarik Data — ambil data induk dari aplikasi Data Center lain dengan
+        // login admin di sana (pola sama dengan Tarik Soal di aplikasi ujian).
+        Route::prefix('tarik-data')->name('tarik-data.')->group(function () {
+            Route::get('/', [TarikDataController::class, 'index'])->name('index');
+            Route::post('/', [TarikDataController::class, 'hubungkan'])->name('hubungkan')->middleware('throttle:10,1');
+            Route::get('{tarikData}', [TarikDataController::class, 'show'])->whereNumber('tarikData')->name('show');
+            Route::post('{tarikData}/otp', [TarikDataController::class, 'otp'])->name('otp')->middleware('throttle:10,1');
+            Route::post('{tarikData}/hubungkan-ulang', [TarikDataController::class, 'hubungkanUlang'])->name('hubungkan-ulang')->middleware('throttle:10,1');
+            Route::post('{tarikData}/mulai', [TarikDataController::class, 'mulai'])->name('mulai');
+            Route::post('{tarikData}/langkah', [TarikDataController::class, 'langkah'])->name('langkah');
+            Route::post('{tarikData}/jeda', [TarikDataController::class, 'jeda'])->name('jeda');
+            Route::post('{tarikData}/lanjutkan', [TarikDataController::class, 'lanjutkan'])->name('lanjutkan');
+            Route::delete('{tarikData}', [TarikDataController::class, 'destroy'])->name('destroy');
+        });
 
         Route::prefix('periodikal')->name('periodikal.')->group(function () {
             Route::get('/semua',               [PeriodikalController::class, 'semuaForm'])->name('semua.form');

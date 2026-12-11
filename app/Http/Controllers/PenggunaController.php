@@ -9,7 +9,9 @@ use Illuminate\Validation\Rule;
 
 /**
  * Kelola akun pengguna panel admin (tabel users).
- * Hanya Super Admin yang boleh membuat/mengubah akun ber-role super-admin.
+ * Akun ber-role tersembunyi (super-admin, lihat User::HIDDEN_ROLES) tidak
+ * ditampilkan, tidak bisa dipilih sebagai peran, dan tidak bisa diubah/dihapus
+ * dari sini (404). Kelola lewat: php artisan user:superadmin <email>
  */
 class PenggunaController extends Controller
 {
@@ -22,7 +24,7 @@ class PenggunaController extends Controller
     public function index(Request $request)
     {
         $q = $request->input('q');
-        $items = User::with('peran')
+        $items = User::visible()->with('peran')
             ->when($q, fn ($x) => $x->where(fn ($w) => $w->where('name', 'like', "%$q%")->orWhere('email', 'like', "%$q%")))
             ->orderBy('name')
             ->paginate(15)->withQueryString();
@@ -100,23 +102,19 @@ class PenggunaController extends Controller
         ]);
     }
 
-    /** Role yang boleh dipilih oleh user yang sedang login. */
+    /** Role yang boleh dipilih (role tersembunyi tidak pernah ditawarkan). */
     protected function roleOptions(): array
     {
         return Role::orderBy('id')
-            ->when(! $this->isSuperAdmin(), fn ($q) => $q->where('name', '!=', 'super-admin'))
+            ->whereNotIn('name', User::HIDDEN_ROLES)
             ->pluck('label', 'id')->all();
     }
 
-    protected function isSuperAdmin(): bool
-    {
-        return auth()->user()?->peran?->name === 'super-admin';
-    }
-
+    /** Akun tersembunyi diperlakukan seolah tidak ada. */
     protected function guardSuperAdmin(User $target): void
     {
-        if ($target->peran?->name === 'super-admin' && ! $this->isSuperAdmin()) {
-            abort(403, 'Hanya Super Administrator yang dapat mengelola akun ini.');
+        if ($target->isHidden()) {
+            abort(404);
         }
     }
 }

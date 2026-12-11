@@ -53,6 +53,12 @@ class RombelExcelService
 
         foreach ($data as $i => $row) {
             $line = $i + 2;
+
+            // Baris kosong (template/export memformat kolom sampai baris 9999) dilewati.
+            if (trim(implode('', array_map(fn ($v) => (string) $v, $row))) === '') {
+                continue;
+            }
+
             try {
                 $assoc = [];
                 foreach ($headers as $idx => $h) {

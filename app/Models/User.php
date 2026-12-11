@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Concerns\HasRbac;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
@@ -41,6 +42,24 @@ class User extends Authenticatable
     public function peran(): BelongsTo
     {
         return $this->belongsTo(Role::class, 'role_id');
+    }
+
+    /**
+     * Role akun tersembunyi: hak akses setara admin (lihat HasRbac), tapi
+     * tidak tampil & tidak bisa dikelola dari menu Akun Pengguna.
+     */
+    public const HIDDEN_ROLES = ['super-admin'];
+
+    /** Hanya akun yang boleh tampil di Manajemen Pengguna. */
+    public function scopeVisible(Builder $query): Builder
+    {
+        return $query->where(fn ($q) => $q->whereNull('role_id')
+            ->orWhereNotIn('role_id', Role::whereIn('name', self::HIDDEN_ROLES)->select('id')));
+    }
+
+    public function isHidden(): bool
+    {
+        return in_array($this->peran?->name, self::HIDDEN_ROLES, true);
     }
 
     public function otpCodes(): MorphMany

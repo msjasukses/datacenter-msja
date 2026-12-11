@@ -93,6 +93,11 @@
             <x-icon name="key"/> Ubah Password
         </a>
 
+        {{-- Tarik Data dari Data Center lain --}}
+        <a href="{{ route('tarik-data.index') }}" class="sidebar-link {{ request()->routeIs('tarik-data.*') ? 'active' : '' }}">
+            <x-icon name="download"/> Tarik Data
+        </a>
+
         {{-- Administrasi Periodikal --}}
         <div x-data="{ open: @js($grpPeriodikal) }">
             <button type="button" @click="open = !open" class="sidebar-link sidebar-toggle w-full {{ $grpPeriodikal ? 'text-white' : '' }}">

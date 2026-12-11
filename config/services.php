@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    // Tarik Data dari Data Center lain (lihat App\Services\TarikData).
+    'tarik_data' => [
+        // Izinkan sumber di jaringan lokal/internal (mis. http://datacenter.test).
+        'izinkan_lokal' => (bool) env('TARIK_DATA_IZINKAN_LOKAL', false),
+        // Jeda antar-permintaan ke sumber (milidetik), supaya tidak membebani peladennya.
+        'jeda_ms' => (int) env('TARIK_DATA_JEDA_MS', 200),
+    ],
+
 ];
